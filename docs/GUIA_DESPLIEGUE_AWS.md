@@ -21,7 +21,7 @@ Navegador ──HTTPS──> EC2 (Nginx + Node.js) ──TLS──> Amazon RDS (
 >
 > **Región:** usa **la misma región para todo** (por ejemplo `us-east-1`, N. Virginia). Anótala: la vas a necesitar en el `.env`.
 
-Cada paso marcado con **📸 CAPTURA** es una evidencia para el informe. Guárdalas en la carpeta `evidencias/aws/` del repositorio con el nombre indicado.
+Cada paso marcado con **📸 CAPTURA** es una evidencia para el informe y el video (diapositivas 17–21 de la clase 13). Guárdalas en la carpeta `evidencias/aws/` del repositorio con el nombre indicado.
 
 ---
 
