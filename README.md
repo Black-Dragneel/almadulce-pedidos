@@ -62,7 +62,7 @@ almadulce-pedidos/
 │       ├── context/       estado de sesión, avisos y carrito
 │       └── services/      api.js (única conexión con la API) y formato.js
 ├── deploy/                Nginx, systemd, política IAM, CORS de S3, scripts de instalación
-├── docs/                  Guía de despliegue en AWS y guion del video
+├── docs/                  Guía de despliegue en AWS
 └── evidencias/            Capturas de interfaces y de AWS
 ```
 
