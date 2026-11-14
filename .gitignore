@@ -1,0 +1,10 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+backend/uploads-dev/
+*.pem
+*.log
+.DS_Store
