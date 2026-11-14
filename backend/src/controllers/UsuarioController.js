@@ -10,6 +10,10 @@ const UsuarioController = {
     res.json(await UsuarioService.clientes());
   },
 
+  async crearClienteRapido(req, res) {
+    res.status(201).json(await UsuarioService.crearClienteRapido(req.valid.body));
+  },
+
   async crear(req, res) {
     res.status(201).json(await UsuarioService.crear(req.valid.body));
   },

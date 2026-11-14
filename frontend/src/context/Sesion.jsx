@@ -25,7 +25,15 @@ export function SesionProvider({ children }) {
     return datos.usuario;
   }, []);
 
-  const valor = useMemo(() => ({ usuario: sesion?.usuario || null, entrar, salir, aviso }), [sesion, entrar, salir, aviso]);
+  const registrar = useCallback(async (datos) => {
+    const respuesta = await api.registro(datos);
+    guardarSesion(respuesta);
+    setSesion(respuesta);
+    setAviso(null);
+    return respuesta.usuario;
+  }, []);
+
+  const valor = useMemo(() => ({ usuario: sesion?.usuario || null, entrar, registrar, salir, aviso }), [sesion, entrar, registrar, salir, aviso]);
   return <SesionContext.Provider value={valor}>{children}</SesionContext.Provider>;
 }
 

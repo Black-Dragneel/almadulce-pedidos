@@ -7,6 +7,10 @@ const AuthController = {
     res.json(await AuthService.login(correo, clave));
   },
 
+  async registro(req, res) {
+    res.status(201).json(await AuthService.registrar(req.valid.body));
+  },
+
   perfil(req, res) {
     res.json({ usuario: req.usuario });
   },

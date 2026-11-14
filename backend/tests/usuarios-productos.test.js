@@ -110,3 +110,20 @@ describe('HU03 / HU04 - Productos y catálogo', () => {
     fs.rmSync(path.join(__dirname, '..', 'uploads-dev', key), { force: true });
   });
 });
+
+describe('Cliente rápido (pedidos de WhatsApp o Instagram)', () => {
+  test('La ayudante crea un cliente sin correo, siempre con rol cliente y sin poder iniciar sesión', async () => {
+    const res = await request(app).post('/api/usuarios/clientes').set('Authorization', `Bearer ${ayudante}`)
+      .send({ nombre: 'Clienta WhatsApp', telefono: '+56977777777', rol: 'administradora' });
+    expect(res.status).toBe(201);
+    const { rows } = await db.query('SELECT rol, correo FROM usuarios WHERE id = $1', [res.body.id]);
+    expect(rows[0]).toEqual({ rol: 'cliente', correo: null });
+    const lista = await request(app).get('/api/usuarios/clientes').set('Authorization', `Bearer ${ayudante}`);
+    expect(lista.body.some((c) => c.id === res.body.id)).toBe(true);
+  });
+
+  test('Sin teléfono se rechaza (400) y una cliente no puede crear clientes (403)', async () => {
+    expect((await request(app).post('/api/usuarios/clientes').set('Authorization', `Bearer ${ayudante}`).send({ nombre: 'Sin Fono' })).status).toBe(400);
+    expect((await request(app).post('/api/usuarios/clientes').set('Authorization', `Bearer ${cliente}`).send({ nombre: 'X Y', telefono: '+56911112222' })).status).toBe(403);
+  });
+});

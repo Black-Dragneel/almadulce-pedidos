@@ -29,7 +29,12 @@ export default function CatalogoView() {
           <span className="eyebrow">Repostería por encargo</span>
           <h1>Endulza tu próxima celebración</h1>
           <p>Elige tus productos, indica la fecha de entrega y sigue el estado de tu pedido sin escribir por mensaje.</p>
-          {!usuario && <Link to="/login" className="btn btn-primario">Iniciar sesión para pedir</Link>}
+          {!usuario && (
+            <div className="hero-acciones">
+              <Link to="/registro" className="btn btn-primario">Crear cuenta para pedir</Link>
+              <Link to="/login" className="btn btn-fantasma">Ya tengo cuenta</Link>
+            </div>
+          )}
         </div>
         <label className="buscador">
           <Icono nombre="buscar" size={18} />

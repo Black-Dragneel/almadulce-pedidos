@@ -4,7 +4,7 @@
   "description": "API de Pedidos Alma Dulce (Node.js + Express + PostgreSQL)",
   "main": "src/server.js",
   "scripts": {
-    "start": "node src/server.js",
+    "start": "node src/server.js --abrir",
     "dev": "node --watch src/server.js",
     "db:setup": "node scripts/db-setup.js",
     "test": "jest --runInBand",

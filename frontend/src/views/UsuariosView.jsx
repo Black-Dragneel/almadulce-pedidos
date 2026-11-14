@@ -47,7 +47,7 @@ export default function UsuariosView() {
             <tbody>
               {usuarios.map((u) => (
                 <tr key={u.id} className={u.activo ? '' : 'inactivo'}>
-                  <td><div className="celda-usuario"><span className="avatar">{u.nombre.charAt(0)}</span><div><strong>{u.nombre}</strong><small>{u.correo}</small></div></div></td>
+                  <td><div className="celda-usuario"><span className="avatar">{u.nombre.charAt(0)}</span><div><strong>{u.nombre}</strong><small>{u.correo || 'Sin correo (cliente de mensajería)'}</small></div></div></td>
                   <td><span className={`badge rol-${u.rol}`}>{ROLES[u.rol]}</span></td>
                   <td>{u.telefono || '—'}</td>
                   <td>{fechaCorta(u.creado_en.slice(0, 10))}</td>

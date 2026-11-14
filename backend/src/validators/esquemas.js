@@ -33,6 +33,21 @@ const crearUsuarioSchema = z.object({
   rol: z.enum(ROLES, 'Rol inválido'),
 });
 
+// Registro público: la persona NO elige rol; siempre queda como cliente.
+const registroSchema = z.object({
+  nombre: texto(2, 80),
+  correo,
+  telefono: z.string().trim().regex(/^\+?[0-9 ]{8,15}$/, 'Teléfono inválido').optional().or(z.literal('').transform(() => undefined)),
+  clave: z.string().min(8, 'La clave debe tener al menos 8 caracteres').max(72, 'La clave puede tener hasta 72 caracteres'),
+});
+
+// Cliente rápido: la ayudante lo crea al registrar un pedido de WhatsApp o Instagram.
+const clienteRapidoSchema = z.object({
+  nombre: texto(2, 80),
+  telefono: z.string().trim().regex(/^\+?[0-9 ]{8,15}$/, 'Teléfono inválido'),
+  correo: correo.optional().or(z.literal('').transform(() => undefined)),
+});
+
 const listarUsuariosSchema = z.object({ rol: z.enum(ROLES).optional() });
 
 const productoSchema = z.object({
@@ -77,6 +92,6 @@ const rangoFechasSchema = z.object({ desde: fecha, hasta: fecha });
 
 module.exports = {
   ROLES, ESTADOS, CANALES, TIPOS_FOTO, MAX_FOTO_BYTES,
-  idParam, loginSchema, crearUsuarioSchema, listarUsuariosSchema, productoSchema, urlSubidaSchema,
+  idParam, loginSchema, crearUsuarioSchema, registroSchema, clienteRapidoSchema, listarUsuariosSchema, productoSchema, urlSubidaSchema,
   crearPedidoSchema, listarPedidosSchema, cambiarEstadoSchema, pagoSchema, rangoFechasSchema,
 };

@@ -34,6 +34,17 @@ const AuthService = {
       usuario: { id: usuario.id, nombre: usuario.nombre, correo: usuario.correo, rol: usuario.rol },
     };
   },
+
+  // Registro público de clientes: el rol se fija aquí, en el servidor, y no se
+  // acepta desde el navegador. Ayudantes y administradoras solo los crea la administradora.
+  async registrar({ nombre, correo, telefono, clave }) {
+    if (await User.buscarPorCorreo(correo)) {
+      throw new AppError(409, 'Ya existe una cuenta con ese correo. Inicia sesión');
+    }
+    const claveHash = await this.hashClave(clave);
+    await User.crear({ nombre, correo, telefono, claveHash, rol: 'cliente' });
+    return this.login(correo, clave);
+  },
 };
 
 module.exports = AuthService;

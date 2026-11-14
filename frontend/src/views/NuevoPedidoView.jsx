@@ -5,7 +5,7 @@ import { CANALES, hoyISO, pesos } from '../services/formato';
 import { useSesion } from '../context/Sesion';
 import { useCarrito } from '../context/Carrito';
 import { useAvisos } from '../context/Avisos';
-import { Cargando, Encabezado, ErrorCaja, FotoProducto, Stepper, Vacio } from '../components/Comunes';
+import { Cargando, Encabezado, ErrorCaja, FotoProducto, Modal, Stepper, Vacio } from '../components/Comunes';
 import Icono from '../components/Icono';
 
 export default function NuevoPedidoView() {
@@ -24,6 +24,7 @@ export default function NuevoPedidoView() {
   const [notas, setNotas] = useState('');
   const [error, setError] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [nuevoCliente, setNuevoCliente] = useState(false);
 
   useEffect(() => {
     if (esCliente) return;
@@ -104,13 +105,16 @@ export default function NuevoPedidoView() {
           <ErrorCaja error={error} />
           {!esCliente && (
             <>
-              <label className="campo">
+              <div className="campo">
                 <span>Cliente</span>
-                <select value={clienteId} onChange={(e) => setClienteId(e.target.value)} required>
-                  <option value="">Elige un cliente</option>
-                  {clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre} · {c.correo}</option>)}
-                </select>
-              </label>
+                <div className="fila-cliente">
+                  <select value={clienteId} onChange={(e) => setClienteId(e.target.value)} required aria-label="Cliente">
+                    <option value="">Elige un cliente</option>
+                    {clientes.map((c) => <option key={c.id} value={c.id}>{c.nombre} · {c.correo || c.telefono || 'sin contacto'}</option>)}
+                  </select>
+                  <button type="button" className="btn btn-suave btn-sm" onClick={() => setNuevoCliente(true)}><Icono nombre="mas" size={16} />Nuevo</button>
+                </div>
+              </div>
               <div className="campo">
                 <span>Canal</span>
                 <div className="segmentado">
@@ -140,6 +144,52 @@ export default function NuevoPedidoView() {
           <button className="btn btn-primario btn-bloque" disabled={enviando}>{enviando ? 'Guardando…' : 'Confirmar pedido'}</button>
         </aside>
       </form>
+      {nuevoCliente && (
+        <FormClienteRapido
+          onCerrar={() => setNuevoCliente(false)}
+          onCreado={(c) => { setClientes((lista) => [...lista, c].sort((a, b) => a.nombre.localeCompare(b.nombre))); setClienteId(String(c.id)); setNuevoCliente(false); avisar(`Cliente ${c.nombre} creado`); }}
+        />
+      )}
     </>
+  );
+}
+
+// Cliente que escribió por WhatsApp o Instagram y aún no tiene cuenta.
+function FormClienteRapido({ onCerrar, onCreado }) {
+  const [datos, setDatos] = useState({ nombre: '', telefono: '', correo: '' });
+  const [error, setError] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const set = (k) => (e) => setDatos((d) => ({ ...d, [k]: e.target.value }));
+
+  async function guardar(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    setError(null);
+    if (datos.nombre.trim().length < 2) return setError('Escribe el nombre del cliente');
+    if (!datos.telefono.trim()) return setError('Escribe el teléfono del cliente');
+    setGuardando(true);
+    try {
+      onCreado(await api.crearClienteRapido({ nombre: datos.nombre.trim(), telefono: datos.telefono.trim(), correo: datos.correo.trim() || undefined }));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setGuardando(false);
+    }
+  }
+
+  return (
+    <Modal titulo="Cliente nuevo" onCerrar={onCerrar}>
+      <form className="form" onSubmit={guardar} noValidate>
+        <p className="nota">Para clientes que escriben por WhatsApp o Instagram y aún no tienen cuenta.</p>
+        <ErrorCaja error={error} />
+        <label className="campo"><span>Nombre</span><input value={datos.nombre} onChange={set('nombre')} maxLength={80} autoFocus /></label>
+        <label className="campo"><span>Teléfono</span><input type="tel" value={datos.telefono} onChange={set('telefono')} placeholder="+569…" maxLength={15} /></label>
+        <label className="campo"><span>Correo <small>(opcional)</small></span><input type="email" value={datos.correo} onChange={set('correo')} maxLength={120} /></label>
+        <div className="modal-acciones">
+          <button type="button" className="btn btn-fantasma" onClick={onCerrar}>Cancelar</button>
+          <button className="btn btn-primario" disabled={guardando}>{guardando ? 'Guardando…' : 'Crear cliente'}</button>
+        </div>
+      </form>
+    </Modal>
   );
 }

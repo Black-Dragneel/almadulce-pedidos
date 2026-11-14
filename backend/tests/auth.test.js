@@ -44,3 +44,20 @@ describe('HU01 - Inicio de sesión', () => {
     await request(app).patch(`/api/usuarios/${rows[0].id}/activar`).set('Authorization', `Bearer ${admin}`).expect(200);
   });
 });
+
+describe('Registro público de clientes', () => {
+  test('Crea la cuenta siempre como cliente, aunque se intente enviar otro rol', async () => {
+    const res = await request(app).post('/api/auth/registro')
+      .send({ nombre: 'Persona Nueva', correo: 'Nueva.Persona@correo.cl', clave: 'ClaveSegura1', rol: 'administradora' });
+    expect(res.status).toBe(201);
+    expect(res.body.token).toEqual(expect.any(String));
+    expect(res.body.usuario).toMatchObject({ correo: 'nueva.persona@correo.cl', rol: 'cliente' });
+  });
+
+  test('Correo repetido da 409 y clave corta da 400', async () => {
+    const repetido = await request(app).post('/api/auth/registro').send({ nombre: 'Otra', correo: 'camila@correo.cl', clave: 'ClaveSegura1' });
+    expect(repetido.status).toBe(409);
+    const corta = await request(app).post('/api/auth/registro').send({ nombre: 'Otra', correo: 'otra@correo.cl', clave: '123' });
+    expect(corta.status).toBe(400);
+  });
+});

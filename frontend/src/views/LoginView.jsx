@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useSesion } from '../context/Sesion';
 import { ErrorCaja } from '../components/Comunes';
 import Icono from '../components/Icono';
@@ -50,6 +50,7 @@ export default function LoginView() {
           <button className="btn btn-primario btn-bloque" disabled={enviando || !correo || !clave}>
             {enviando ? 'Ingresando…' : 'Ingresar'}
           </button>
+          <p className="login-pie">¿Aún no tienes cuenta? <Link to="/registro">Crear cuenta</Link></p>
         </form>
       </div>
     </div>

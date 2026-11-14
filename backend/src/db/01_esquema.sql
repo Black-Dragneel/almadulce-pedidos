@@ -8,13 +8,16 @@
 CREATE TABLE IF NOT EXISTS usuarios (
     id            SERIAL PRIMARY KEY,
     nombre        VARCHAR(80)  NOT NULL CHECK (length(trim(nombre)) >= 2),
-    correo        VARCHAR(120) NOT NULL UNIQUE CHECK (correo = lower(correo)),
+    correo        VARCHAR(120) UNIQUE CHECK (correo = lower(correo)),  -- opcional: clientes de WhatsApp/Instagram pueden no tenerlo
     telefono      VARCHAR(20),
     clave_hash    CHAR(60)     NOT NULL,          -- hash bcrypt, nunca texto plano
     rol           VARCHAR(20)  NOT NULL CHECK (rol IN ('administradora', 'ayudante', 'cliente')),
     activo        BOOLEAN      NOT NULL DEFAULT TRUE,
     creado_en     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
+
+-- Para bases creadas con la versión anterior: el correo pasa a ser opcional.
+ALTER TABLE usuarios ALTER COLUMN correo DROP NOT NULL;
 
 -- Catálogo de productos. La foto vive en Amazon S3: aquí solo se guarda su clave.
 CREATE TABLE IF NOT EXISTS productos (

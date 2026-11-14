@@ -27,13 +27,24 @@ const limiteLogin = rateLimit({
   message: { error: 'Demasiados intentos. Espera unos minutos e intenta de nuevo' },
 });
 
-// Autenticación (HU01)
+// Limita la creación de cuentas desde una misma IP (5 por hora) para evitar registros masivos.
+const limiteRegistro = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: env.NODE_ENV === 'test' ? 1000 : 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'Se crearon demasiadas cuentas desde esta conexión. Intenta más tarde' },
+});
+
+// Autenticación (HU01) y registro público de clientes
 router.post('/auth/login', limiteLogin, validate({ body: s.loginSchema }), AuthController.login);
+router.post('/auth/registro', limiteRegistro, validate({ body: s.registroSchema }), AuthController.registro);
 router.get('/auth/perfil', authenticate, AuthController.perfil);
 
 // Usuarios (HU02) - solo administradora; la lista de clientes también para la ayudante (HU06)
 router.get('/usuarios', authenticate, requireRole(ADMIN), validate({ query: s.listarUsuariosSchema }), UsuarioController.listar);
 router.get('/usuarios/clientes', authenticate, requireRole(ADMIN, AYUDANTE), UsuarioController.clientes);
+router.post('/usuarios/clientes', authenticate, requireRole(ADMIN, AYUDANTE), validate({ body: s.clienteRapidoSchema }), UsuarioController.crearClienteRapido);
 router.post('/usuarios', authenticate, requireRole(ADMIN), validate({ body: s.crearUsuarioSchema }), UsuarioController.crear);
 router.patch('/usuarios/:id/desactivar', authenticate, requireRole(ADMIN), validate({ params: s.idParam }), UsuarioController.desactivar);
 router.patch('/usuarios/:id/activar', authenticate, requireRole(ADMIN), validate({ params: s.idParam }), UsuarioController.activar);

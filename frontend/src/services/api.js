@@ -58,6 +58,7 @@ const qs = (obj) => {
 
 export const api = {
   login: (correo, clave) => pedir('POST', '/auth/login', { correo, clave }),
+  registro: (datos) => pedir('POST', '/auth/registro', datos),
 
   catalogo: () => pedir('GET', '/productos'),
   productosTodos: () => pedir('GET', '/productos/todos'),
@@ -78,6 +79,7 @@ export const api = {
 
   usuarios: (rol) => pedir('GET', `/usuarios${qs({ rol })}`),
   clientes: () => pedir('GET', '/usuarios/clientes'),
+  crearClienteRapido: (d) => pedir('POST', '/usuarios/clientes', d),
   crearUsuario: (d) => pedir('POST', '/usuarios', d),
   activarUsuario: (id, activo) => pedir('PATCH', `/usuarios/${id}/${activo ? 'activar' : 'desactivar'}`),
 
