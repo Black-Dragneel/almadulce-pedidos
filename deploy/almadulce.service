@@ -1,0 +1,20 @@
+# Servicio systemd: mantiene la API encendida y la reinicia si se cae o si el servidor se reinicia.
+[Unit]
+Description=Pedidos Alma Dulce (Node.js + Express)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/almadulce-pedidos/backend
+ExecStart=/usr/bin/node src/server.js
+Restart=always
+RestartSec=5
+# Endurecimiento básico del proceso
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target

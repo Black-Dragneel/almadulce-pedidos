@@ -1,0 +1,8 @@
+[
+  {
+    "AllowedOrigins": ["https://TU_DOMINIO"],
+    "AllowedMethods": ["POST"],
+    "AllowedHeaders": ["*"],
+    "MaxAgeSeconds": 3000
+  }
+]
