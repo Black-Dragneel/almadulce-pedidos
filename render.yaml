@@ -1,0 +1,39 @@
+# Demo publicada de Pedidos Alma Dulce en Render (plan gratuito).
+# La arquitectura de producción es AWS (carpeta deploy/). Esta demo existe para
+# que cualquiera pueda abrir la aplicación con un link, sin depender del Learner Lab.
+services:
+  - type: web
+    name: almadulce-pedidos
+    runtime: node
+    plan: free
+    buildCommand: cd frontend && npm ci --include=dev && npm run build && cd ../backend && npm ci --omit=dev
+    startCommand: cd backend && node scripts/db-setup.js --seed-si-vacia && node src/server.js
+    healthCheckPath: /api/productos
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: DEMO
+        value: "true"
+      - key: STORAGE_DRIVER
+        value: db
+      - key: TRUST_PROXY
+        value: "1"
+      - key: DB_SSL
+        value: "false"
+      - key: TZ_NEGOCIO
+        value: America/Santiago
+      - key: JWT_SECRET
+        generateValue: true
+      - key: APP_DB_PASSWORD
+        generateValue: true
+      - key: DATABASE_ADMIN_URL
+        fromDatabase:
+          name: almadulce-db
+          property: connectionString
+
+databases:
+  - name: almadulce-db
+    plan: free
+    databaseName: almadulce

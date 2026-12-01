@@ -72,7 +72,10 @@ export const api = {
     const form = new FormData();
     Object.entries(fields).forEach(([k, v]) => form.append(k, v));
     form.append('file', archivo);
-    const res = await fetch(url, { method: 'POST', body: form });
+    // Si la foto se sube al mismo servidor (demo), va con la sesión; a S3 nunca se envía el token.
+    const sesion = leerSesion();
+    const headers = url.startsWith('/') && sesion?.token ? { Authorization: `Bearer ${sesion.token}` } : undefined;
+    const res = await fetch(url, { method: 'POST', body: form, headers });
     if (!res.ok) throw new ApiError(res.status, 'No se pudo subir la foto. Usa JPG, PNG o WebP de hasta 2 MB');
     return key;
   },

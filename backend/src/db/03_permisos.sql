@@ -18,6 +18,7 @@ GRANT USAGE ON SCHEMA public TO almadulce_app;
 GRANT SELECT, INSERT, UPDATE ON usuarios, productos, pedidos, detalle_pedido,
                                 historial_estados, pagos TO almadulce_app;
 GRANT SELECT ON v_pedidos_resumen TO almadulce_app;
+GRANT SELECT, INSERT ON fotos TO almadulce_app;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO almadulce_app;
 
 GRANT EXECUTE ON PROCEDURE sp_crear_pedido(INTEGER, INTEGER, DATE, VARCHAR, VARCHAR, JSONB, INTEGER),

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../services/api';
-import { ROLES, fechaCorta } from '../services/formato';
+import { ROLES, fechaCorta, fechaChile } from '../services/formato';
 import { useSesion } from '../context/Sesion';
 import { useAvisos } from '../context/Avisos';
 import { Cargando, Encabezado, ErrorCaja, Modal } from '../components/Comunes';
@@ -50,7 +50,7 @@ export default function UsuariosView() {
                   <td><div className="celda-usuario"><span className="avatar">{u.nombre.charAt(0)}</span><div><strong>{u.nombre}</strong><small>{u.correo || 'Sin correo (cliente de mensajería)'}</small></div></div></td>
                   <td><span className={`badge rol-${u.rol}`}>{ROLES[u.rol]}</span></td>
                   <td>{u.telefono || '—'}</td>
-                  <td>{fechaCorta(u.creado_en.slice(0, 10))}</td>
+                  <td>{fechaCorta(fechaChile(u.creado_en))}</td>
                   <td><span className={`badge ${u.activo ? 'entregado' : 'cancelado'}`}>{u.activo ? 'Activo' : 'Desactivado'}</span></td>
                   <td className="acciones-fila">
                     {u.id !== yo.id && <button className="btn btn-fantasma btn-sm" onClick={() => alternar(u)}>{u.activo ? 'Desactivar' : 'Activar'}</button>}

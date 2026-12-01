@@ -3,6 +3,8 @@
 // firmadas por el servidor y nunca recibe credenciales de AWS. El servidor usa
 // el rol IAM de la instancia EC2 (sin claves en el código ni en el .env).
 // Desarrollo: driver "local" que imita el mismo flujo en una carpeta del equipo.
+// Demo publicada: driver "db", que guarda la foto en la tabla fotos para que no se pierda
+// cuando el servicio gratuito se reinicia.
 const crypto = require('crypto');
 const path = require('path');
 const env = require('../config/env');
@@ -45,6 +47,7 @@ const StorageService = {
       });
       return { url, fields, key };
     }
+    if (env.STORAGE_DRIVER === 'db') return { url: '/api/fotos', fields: { key, 'Content-Type': tipo }, key };
     return { url: '/api/dev-uploads', fields: { key, 'Content-Type': tipo }, key };
   },
 
@@ -56,6 +59,7 @@ const StorageService = {
       const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
       return getSignedUrl(clienteS3(), new GetObjectCommand({ Bucket: env.S3_BUCKET, Key: key }), { expiresIn: SEGUNDOS_LECTURA });
     }
+    if (env.STORAGE_DRIVER === 'db') return `/api/fotos/${key}`;
     return `/api/dev-files/${key}`;
   },
 

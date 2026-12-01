@@ -37,3 +37,7 @@ export function cuandoEs(iso) {
   if (iso === sumarDias(hoy, -1)) return 'Ayer';
   return fechaLarga(iso);
 }
+// Fecha AAAA-MM-DD en hora de Chile a partir de un timestamp (corrige D01: antes se cortaba en UTC).
+export function fechaChile(ts) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date(ts));
+}

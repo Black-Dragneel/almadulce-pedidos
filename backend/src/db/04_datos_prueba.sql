@@ -1,6 +1,6 @@
 -- =====================================================================
 -- Pedidos Alma Dulce - 04_datos_prueba.sql (script de carga)
--- Datos de prueba ficticios para demostrar el sistema.
+-- Datos de prueba para demostrar el sistema.
 -- Las fechas de los pedidos se calculan desde la fecha actual, para que el
 -- calendario y el reporte siempre muestren datos al hacer la demostración.
 --

@@ -7,6 +7,7 @@
     "start": "node src/server.js --abrir",
     "dev": "node --watch src/server.js",
     "db:setup": "node scripts/db-setup.js",
+    "crear-admin": "node scripts/crear-admin.js",
     "test": "jest --runInBand",
     "audit": "npm audit --omit=dev"
   },

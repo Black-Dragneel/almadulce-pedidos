@@ -1,129 +1,172 @@
 # Pedidos Alma Dulce
 
-Aplicación web de gestión de pedidos para **Alma Dulce**, un emprendimiento (ficticio) de repostería por encargo que hoy recibe sus pedidos por Instagram y WhatsApp. Centraliza el catálogo, los pedidos con sus estados, los abonos, el calendario de entregas y el reporte de ventas, con acceso por roles.
+Aplicación web para gestionar los pedidos de **Alma Dulce**, un emprendimiento de repostería por encargo. Reemplaza el cuaderno y los mensajes sueltos de Instagram y WhatsApp por un registro único con catálogo, pedidos, abonos, calendario de entregas y reporte de ventas, con acceso según el rol de cada persona.
 
-Proyecto del **Taller de Diseño y Desarrollo de Soluciones (TIHI42)** — INACAP · Evaluación Sumativa 3.
-Autora: Francisca Muñoz.
+**Demo en línea:** https://almadulce-pedidos.onrender.com
+*(Si nadie la ha usado en los últimos 15 minutos, tarda alrededor de un minuto en cargar la primera vez).*
 
-| | |
+## Qué resuelve
+
+| Antes | Con Pedidos Alma Dulce |
 |---|---|
-| **URL pública** | `https://TU_DOMINIO` *(completar después del despliegue)* |
-| **Arquitectura** | MVC — Vista (React) · Controlador (Express: rutas, middlewares, validadores, controladores) · Modelo (servicios + modelos) |
-| **Stack** | Node.js 22 · Express 5 · PostgreSQL 16 · React 19 + Vite · Zod · bcrypt · JWT · Helmet · Jest + Supertest |
-| **Nube (AWS)** | EC2 (Ubuntu + Nginx + systemd) · RDS for PostgreSQL · S3 privado para fotos · IAM con mínimo privilegio |
+| Los pedidos llegan por mensajes y se pierden | Todos quedan registrados, incluidos los de Instagram y WhatsApp |
+| Las fechas de entrega se cruzan | Calendario semanal y mensual de entregas |
+| No se sabe qué está pagado | Abonos por pedido con saldo pendiente |
+| No hay registro de lo vendido | Reporte de ventas por período y productos más vendidos |
+| La clienta tiene que preguntar cómo va su pedido | La clienta ve el estado de sus pedidos en línea |
 
-## Credenciales de prueba
+## Roles
+
+| Rol | Qué puede hacer |
+|---|---|
+| **Administradora** (dueña) | Todo: usuarios, productos con foto, pedidos, pagos, calendario y reporte de ventas |
+| **Ayudante** | Registrar pedidos de Instagram y WhatsApp, crear clientes rápidos, cambiar estados y registrar abonos |
+| **Cliente** | Crear su cuenta, ver el catálogo, hacer pedidos y seguir su estado |
+
+El catálogo es público: se puede ver sin iniciar sesión.
+
+### Cuentas de prueba (demo y entorno local)
 
 | Rol | Correo | Clave |
 |---|---|---|
 | Administradora | `admin@almadulce.cl` | `AlmaDulce#Admin26` |
 | Ayudante | `ayudante@almadulce.cl` | `AlmaDulce#Ayud26` |
-| Cliente | `camila@correo.cl` (también `javiera@correo.cl`, `diego@correo.cl`) | `AlmaDulce#Cli26` |
+| Cliente | `camila@correo.cl` | `AlmaDulce#Cli26` |
 
-Son datos ficticios cargados por `backend/src/db/04_datos_prueba.sql`.
+## Funcionalidades
 
-## Funcionalidades por historia de usuario
+| Historia | Funcionalidad | API |
+|---|---|---|
+| HU01 | Inicio de sesión según rol, con bloqueo tras 10 intentos fallidos | `POST /api/auth/login` |
+| HU02 | Crear, activar y desactivar usuarios | `/api/usuarios` |
+| HU03 | Crear, editar y desactivar productos con foto (JPG, PNG o WebP de hasta 2 MB) | `/api/productos` |
+| HU04 | Catálogo público de productos activos | `GET /api/productos` |
+| HU05 | La cliente crea su pedido y sigue su estado | `/api/pedidos` |
+| HU06 | La ayudante registra pedidos de otros canales a nombre de un cliente | `POST /api/pedidos` |
+| HU07 | Cambio de estado (Pendiente → En preparación → Entregado, o Cancelado) con historial | `PATCH /api/pedidos/:id/estado` |
+| HU08 | Abonos con saldo pendiente; el pedido queda Pagado al completar el total | `POST /api/pedidos/:id/pagos` |
+| HU09 | Calendario de entregas semanal y mensual | `GET /api/calendario` |
+| HU10 | Reporte de ventas por período, sin pedidos cancelados | `GET /api/reportes/ventas` |
 
-| HU | Funcionalidad | Pantalla | Ruta de la API |
-|---|---|---|---|
-| HU01 | Iniciar sesión según rol | Iniciar sesión | `POST /api/auth/login` |
-| HU02 | Crear, activar y desactivar usuarios | Usuarios | `GET/POST /api/usuarios`, `PATCH /api/usuarios/:id/(des)activar` |
-| HU03 | Crear, editar y desactivar productos con foto (S3) | Productos | `POST/PUT /api/productos`, `POST /api/productos/foto/url-subida` |
-| HU04 | Ver el catálogo (también sin sesión) | Catálogo | `GET /api/productos` |
-| HU05 | La cliente crea su pedido y ve sus estados | Catálogo → Nuevo pedido → Mis pedidos | `POST/GET /api/pedidos` |
-| HU06 | La ayudante registra pedidos de Instagram/WhatsApp | Nuevo pedido | `POST /api/pedidos` (con `cliente_id` y `canal`) |
-| HU07 | Cambiar estado con historial | Detalle del pedido | `PATCH /api/pedidos/:id/estado` |
-| HU08 | Registrar abonos y ver saldo | Detalle del pedido | `POST /api/pedidos/:id/pagos` |
-| HU09 | Calendario semanal y mensual | Calendario | `GET /api/calendario?desde&hasta` |
-| HU10 | Reporte de ventas por período | Ventas | `GET /api/reportes/ventas?desde&hasta` |
+Además: registro público de clientes (siempre con rol cliente) y creación rápida de clientes por la ayudante, con nombre y teléfono, para quienes piden solo por WhatsApp.
 
-## Estructura de carpetas
+## Tecnologías
+
+| Capa | Tecnología |
+|---|---|
+| Interfaz | React 19, React Router 7, Vite 8 |
+| Servidor | Node.js 22, Express 5 |
+| Base de datos | PostgreSQL 16 con procedimientos almacenados y funciones |
+| Seguridad | bcrypt, JWT, Zod, Helmet, express-rate-limit |
+| Fotos | Amazon S3 (producción), base de datos (demo) o carpeta local (desarrollo) |
+| Pruebas | Jest y Supertest contra PostgreSQL real |
+
+## Arquitectura
+
+Patrón **MVC**:
+
+- **Vista:** pantallas en React (`frontend/src/views`). No tiene reglas de negocio ni acceso a la base de datos; todo pasa por `services/api.js`.
+- **Controlador:** rutas, middlewares, validadores y controladores de Express. Cada ruta declara qué roles pueden usarla y con qué esquema se validan sus datos.
+- **Modelo:** servicios con las reglas de negocio y modelos que acceden a PostgreSQL solo con consultas parametrizadas y procedimientos almacenados.
 
 ```
 almadulce-pedidos/
 ├── backend/
 │   ├── src/
-│   │   ├── config/        env.js (valida el .env) y db.js (conector único a PostgreSQL)
-│   │   ├── models/        MODELO: User, Producto, Pedido (solo consultas con parámetros y procedimientos)
-│   │   ├── services/      MODELO: reglas de negocio (Auth, Usuario, Producto, Pedido, Pago, Reporte, Storage)
-│   │   ├── controllers/   CONTROLADOR: delgados, sin reglas de negocio
-│   │   ├── routes/        CONTROLADOR: cada ruta declara rol permitido y esquema de validación
-│   │   ├── middlewares/   CONTROLADOR: authenticate, requireRole, validate, errorHandler
-│   │   ├── validators/    CONTROLADOR: esquemas Zod
-│   │   ├── db/            Scripts SQL: 01 esquema, 02 procedimientos, 03 permisos, 04 datos de prueba
-│   │   ├── app.js         arma Express (Helmet, API, interfaz compilada, errores)
-│   │   └── server.js
-│   ├── scripts/db-setup.js   crea la BD completa y el usuario almadulce_app
-│   └── tests/                41 pruebas automatizadas (Jest + Supertest)
+│   │   ├── config/        variables de entorno validadas y conexión a PostgreSQL
+│   │   ├── models/        acceso a datos: User, Producto, Pedido
+│   │   ├── services/      reglas de negocio: Auth, Usuario, Producto, Pedido, Pago, Reporte, Storage
+│   │   ├── controllers/   reciben la petición, llaman al servicio y responden
+│   │   ├── routes/        rutas con rol permitido y validación
+│   │   ├── middlewares/   autenticación, roles, validación y manejo de errores
+│   │   ├── validators/    esquemas Zod
+│   │   ├── utils/         errores controlados y fechas en hora de Chile
+│   │   └── db/            scripts SQL
+│   ├── scripts/           db-setup.js (prepara la base) y crear-admin.js
+│   └── tests/             45 pruebas automatizadas
 ├── frontend/
 │   └── src/
-│       ├── views/         VISTA: pantallas (React)
-│       ├── components/    VISTA: componentes reutilizables
-│       ├── context/       estado de sesión, avisos y carrito
-│       └── services/      api.js (única conexión con la API) y formato.js
-├── deploy/                Nginx, systemd, política IAM, CORS de S3, scripts de instalación
-├── docs/                  Guía de despliegue en AWS y guion del video
-└── evidencias/            Capturas de interfaces y de AWS
+│       ├── views/         pantallas
+│       ├── components/    componentes reutilizables
+│       ├── context/       sesión, carrito y avisos
+│       └── services/      conexión con la API y formatos
+├── deploy/                configuración del servidor en AWS
+└── render.yaml            configuración de la demo en Render
 ```
 
 ## Base de datos
 
-PostgreSQL normalizado en 3FN (`usuarios`, `productos`, `pedidos`, `detalle_pedido`, `historial_estados`, `pagos`). El total del pedido **no se guarda**: se calcula desde el detalle en la vista `v_pedidos_resumen`.
+PostgreSQL normalizado en 3FN: `usuarios`, `productos`, `pedidos`, `detalle_pedido`, `historial_estados` y `pagos` (más `fotos`, usada solo en la demo). El total de cada pedido no se guarda en una columna: lo calcula la vista `v_pedidos_resumen` a partir del detalle, para que nunca quede desactualizado.
 
-- **Procedimientos almacenados (escritura atómica):** `sp_crear_pedido`, `sp_cambiar_estado`, `sp_registrar_pago`.
-- **Funciones de extracción:** `fn_catalogo`, `fn_pedidos_listar`, `fn_pedido_obtener`, `fn_pedido_detalle`, `fn_pedido_historial`, `fn_pedido_pagos`, `fn_calendario_entregas`, `fn_reporte_ventas`, `fn_productos_mas_vendidos`.
-- **Mínimo privilegio:** la aplicación usa `almadulce_app` (SELECT, INSERT, UPDATE y EXECUTE; sin DELETE, DROP ni TRUNCATE).
+- **Escrituras** con procedimientos almacenados que hacen todo o nada: `sp_crear_pedido`, `sp_cambiar_estado` y `sp_registrar_pago`. Este último bloquea el pedido (`FOR UPDATE`) para que dos abonos simultáneos no superen el saldo.
+- **Lecturas** con funciones: `fn_catalogo`, `fn_pedidos_listar`, `fn_pedido_obtener`, `fn_pedido_detalle`, `fn_pedido_historial`, `fn_pedido_pagos`, `fn_calendario_entregas`, `fn_reporte_ventas` y `fn_productos_mas_vendidos`.
+- **Mínimo privilegio:** la aplicación se conecta con el usuario `almadulce_app`, que solo puede leer, insertar, actualizar y ejecutar los procedimientos. No puede borrar filas ni eliminar tablas.
 
-## Ejecutar en local
+Scripts en `backend/src/db`: `01_esquema.sql`, `02_procedimientos.sql`, `03_permisos.sql` y `04_datos_prueba.sql`.
+
+## Instalación local
 
 Requisitos: Node.js 20 o superior y PostgreSQL 14 o superior.
 
 ```bash
-# 1. Base de datos
-createdb almadulce
+# 1. Crear la base de datos vacía
+createdb -U postgres almadulce
+
+# 2. Configurar el entorno
 cd backend
-cp .env.example .env          # completar claves; generar JWT_SECRET como indica el archivo
-npm install
-npm run db:setup -- --seed     # tablas + procedimientos + usuario almadulce_app + datos de prueba
+cp .env.example .env     # completar las claves (ver comentarios del archivo)
 
-# 2. API (puerto 3000)
-npm run dev
-
-# 3. Interfaz (otra terminal, puerto 5173, usa la API por proxy)
-cd ../frontend
+# 3. Instalar y preparar la base (tablas, procedimientos, permisos y datos de prueba)
 npm install
-npm run dev
+npm run db:setup -- --seed
+
+# 4. Compilar la interfaz e iniciar
+cd ../frontend && npm install && npm run build
+cd ../backend && npm start      # abre http://localhost:3000
 ```
 
-Para servir todo desde Express (como en producción): `cd frontend && npm run build`, y luego `cd ../backend && npm start` → `http://localhost:3000`.
+Para desarrollo con recarga automática: `npm run dev` en `backend` y en `frontend` (puerto 5173).
+
+### Usarlo en el emprendimiento (sin datos de prueba)
+
+```bash
+cd backend
+npm run db:setup        # base vacía
+npm run crear-admin     # crea la cuenta de la dueña (pide nombre, correo, teléfono y clave)
+npm start
+```
+
+Luego, como administradora, se crea a la ayudante en **Usuarios** y los productos con sus fotos en **Productos**.
 
 ## Pruebas
 
 ```bash
-createdb almadulce_test
 cd backend
-npm test            # 41 pruebas: unitarias, funcionales, de arquitectura (403), seguridad e integración con PostgreSQL
-npm run audit       # CP22: npm audit de dependencias de producción
+npm test                # 45 pruebas: unitarias, funcionales, de integración y de seguridad
+npm run audit           # vulnerabilidades en dependencias de producción
 ```
 
-Las pruebas siguen los casos del plan de pruebas (CP01–CP28) y usan una base separada que se recrea en cada ejecución.
+Las pruebas toman las claves del archivo `.env` y usan una base separada (`almadulce_test`) que se crea y se limpia sola, sin tocar los datos de la base principal. Siguen los casos CP01 a CP28 del plan de pruebas.
 
-## Seguridad aplicada (resumen)
+## Seguridad
 
-| Requisito | Implementación |
+| Requisito | Cómo se cumple |
 |---|---|
-| RNF-SEC-01 secretos | `.env` fuera del repo; `config/env.js` valida y no arranca si falta algo; en AWS, S3 se usa con rol IAM (sin claves) |
-| SEC-01 inyección SQL | Solo consultas con parámetros (`$1`) y llamadas a procedimientos |
-| SEC-02 contraseñas | bcrypt con factor 12; nunca se devuelve el hash |
-| SEC-03 control de acceso | `authenticate` + `requireRole` en cada ruta; el cliente solo ve sus pedidos |
-| SEC-04 entradas | Esquemas Zod en el servidor + `CHECK` en la base de datos |
-| SEC-05 errores | Mensajes genéricos; detalle técnico solo en el log del servidor |
-| SEC-06 privilegios BD | Usuario `almadulce_app` sin DELETE/DROP |
-| SEC-07 dependencias | Versiones exactas en `package.json` y `npm audit` |
-| SEC-08 HTTPS | Nginx + Let's Encrypt; conexión a RDS con TLS verificando el certificado |
-| SEC-09 sesión | JWT HS256 de 8 horas; mismo mensaje para correo o clave incorrectos; límite de 10 intentos fallidos cada 15 minutos |
-| Extra | Helmet (CSP, nosniff, frame-ancestors), fotos solo JPG/PNG/WebP de hasta 2 MB validadas por S3 |
+| Secretos fuera del código | `.env` excluido del repositorio; la aplicación no arranca si falta una variable |
+| Inyección SQL | Solo consultas con parámetros y procedimientos almacenados |
+| Contraseñas | bcrypt con factor 12; el hash nunca se devuelve |
+| Control de acceso | Token JWT y rol verificados en el servidor en cada ruta; un cliente solo ve sus pedidos |
+| Validación de entradas | Esquemas Zod en el servidor y restricciones `CHECK` en la base |
+| Errores | Mensajes genéricos al usuario; el detalle técnico queda solo en el registro del servidor |
+| Base de datos | Usuario `almadulce_app` sin DELETE, DROP ni TRUNCATE |
+| Sesión | JWT de 8 horas; mismo mensaje para correo o clave incorrectos; límite de intentos |
+| Cabeceras | Helmet (CSP, nosniff, frame-ancestors) |
 
 ## Despliegue
 
-Paso a paso en [`docs/GUIA_DESPLIEGUE_AWS.md`](docs/GUIA_DESPLIEGUE_AWS.md).
+- **Producción (AWS):** EC2 con Ubuntu, Nginx y systemd; Amazon RDS for PostgreSQL con TLS; Amazon S3 privado para las fotos; IAM con mínimo privilegio. Los scripts y la configuración están en `deploy/`; `deploy/desplegar-aws.sh` hace la instalación completa en la instancia.
+- **Demo (Render):** `render.yaml` publica la aplicación y una base PostgreSQL en el plan gratuito, para que se pueda abrir con un link sin depender de que el servidor de AWS esté encendido. En la demo las fotos se guardan en la base de datos (tabla `fotos`), porque el disco del plan gratuito se borra cada vez que el servicio se reinicia.
+
+---
+
+Proyecto del Taller de Diseño y Desarrollo de Soluciones (TIHI42), INACAP.

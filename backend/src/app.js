@@ -32,6 +32,7 @@ app.use(express.json({ limit: '100kb' }));
 
 app.get('/api/salud', (_req, res) => res.json({ estado: 'ok' }));
 if (env.STORAGE_DRIVER === 'local') app.use('/api', require('./routes/devUploads'));
+if (env.STORAGE_DRIVER === 'db') app.use('/api', require('./routes/fotosDb'));
 app.use('/api', rutas);
 app.use('/api', noEncontrado);
 

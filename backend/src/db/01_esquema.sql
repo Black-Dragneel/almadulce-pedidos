@@ -19,7 +19,8 @@ CREATE TABLE IF NOT EXISTS usuarios (
 -- Para bases creadas con la versión anterior: el correo pasa a ser opcional.
 ALTER TABLE usuarios ALTER COLUMN correo DROP NOT NULL;
 
--- Catálogo de productos. La foto vive en Amazon S3: aquí solo se guarda su clave.
+-- Catálogo de productos. Aquí solo se guarda la clave de la foto (foto_key): en producción
+-- la foto vive en Amazon S3 y en desarrollo local en la carpeta backend/uploads-dev.
 CREATE TABLE IF NOT EXISTS productos (
     id              SERIAL PRIMARY KEY,
     nombre          VARCHAR(80)  NOT NULL UNIQUE CHECK (length(trim(nombre)) >= 2),
@@ -85,6 +86,15 @@ CREATE INDEX IF NOT EXISTS idx_pagos_pedido          ON pagos (pedido_id);
 CREATE INDEX IF NOT EXISTS idx_historial_pedido      ON historial_estados (pedido_id);
 
 -- Vista de resumen: calcula total, pagado, saldo y si el pedido está pagado.
+-- Fotos de productos guardadas en la base (solo con STORAGE_DRIVER=db, usado en la demo
+-- publicada). En producción las fotos van a Amazon S3 y esta tabla queda vacía.
+CREATE TABLE IF NOT EXISTS fotos (
+    clave      VARCHAR(200) PRIMARY KEY CHECK (clave ~ '^productos/[a-f0-9-]+\.(jpg|png|webp)$'),
+    tipo       VARCHAR(20)  NOT NULL CHECK (tipo IN ('image/jpeg', 'image/png', 'image/webp')),
+    datos      BYTEA        NOT NULL CHECK (octet_length(datos) <= 2097152),
+    creado_en  TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
 CREATE OR REPLACE VIEW v_pedidos_resumen AS
 SELECT p.id,
        p.cliente_id,

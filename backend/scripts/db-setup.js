@@ -3,6 +3,7 @@
 //
 // Uso:  npm run db:setup              -> esquema + procedimientos + permisos
 //       npm run db:setup -- --seed    -> además carga los datos de prueba
+//       node scripts/db-setup.js --seed-si-vacia -> datos de prueba solo si la base está vacía (demo)
 //
 // Usa DATABASE_ADMIN_URL (usuario administrador de la base, por ejemplo el
 // usuario maestro de Amazon RDS) y APP_DB_PASSWORD (clave de almadulce_app).
@@ -49,7 +50,14 @@ async function main() {
     await client.query(`GRANT CONNECT ON DATABASE ${client.escapeIdentifier(db)} TO almadulce_app`);
 
     await correr('03_permisos.sql');
-    if (process.argv.includes('--seed')) await correr('04_datos_prueba.sql');
+    if (process.argv.includes('--seed')) {
+      await correr('04_datos_prueba.sql');
+    } else if (process.argv.includes('--seed-si-vacia')) {
+      // Para la demo publicada: carga los datos de prueba solo la primera vez.
+      const { rows } = await client.query('SELECT count(*)::int AS n FROM usuarios');
+      if (rows[0].n === 0) await correr('04_datos_prueba.sql');
+      else console.log('-> la base ya tiene datos: no se cargan datos de prueba');
+    }
     console.log('Base de datos lista.');
   } finally {
     await client.end();
